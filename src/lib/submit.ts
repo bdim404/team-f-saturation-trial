@@ -1,10 +1,9 @@
-import type { Level, Slot } from "@/lib/audio"
+import type { Slot } from "@/lib/audio"
 
 export type Why = "harsher" | "softer" | "moreDynamic" | "lessDynamic" | "memories" | "felt" | "other"
 
 export interface TrialResult {
   track: string
-  mapping: Record<Slot, { level: Level; drive: number | null }>
   ratings: {
     loudness: Record<Slot, number>
     clarity: Record<Slot, number>

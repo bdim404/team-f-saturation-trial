@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Check } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Toolbar } from "@/components/study/shared"
@@ -10,6 +10,7 @@ import { canRestartTest, newTestLabel } from "@/lib/staging"
 import { TabGuard } from "@/lib/tab-guard"
 import { Measurements, type Measure } from "@/lib/study-measurements"
 import { BUNDLE_REVISION, questionIds } from "@/lib/study-bundle"
+import { loadMaster, masterPlan, masterTrials, trackMeasure, type MasterTrack } from "@/lib/masters"
 import type { Instrument } from "@/lib/study-model"
 import { config } from "@/config"
 import { initialLang, messages, saveLang, type Lang } from "@/i18n"
@@ -23,6 +24,8 @@ export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang)
   const [theme, setThemeState] = useState<Theme>(storedTheme)
   const [tracks, setTracks] = useState<LoadedTrack[] | null>(null)
+  const [plan, setPlan] = useState<MasterTrack[]>([])
+  const [retry, setRetry] = useState(0)
   const [loadFailed, setLoadFailed] = useState(false)
   const [step, setStep] = useState<Step>({ kind: "welcome" })
   const [sending, setSending] = useState(false)
@@ -52,6 +55,19 @@ export default function App() {
     answer: (id, value) => { if (!locked.current) measurements.current?.answer(id, value, currentLang.current) },
   }))
   const t = messages[lang]
+  const master = step.kind === 'trial' ? plan[step.index] : undefined
+  const trialMeasure = useMemo(() => master ? trackMeasure(measure, master.track_id) : measure, [measure, master])
+
+  // Only keep the current triplet in memory. Never substitute a synthetic loop on error.
+  useEffect(() => {
+    if (!master || !api) return
+    let cancelled = false
+    setLoadFailed(false)
+    loadMaster(master, id => api.audio(id))
+      .then(track => { if (!cancelled) setTracks([track]) })
+      .catch(() => { if (!cancelled) setLoadFailed(true) })
+    return () => { cancelled = true }
+  }, [master, api, retry])
 
   const setLang = async (l: Lang) => {
     if (starting || sending || locked.current || step.kind === 'done') return
@@ -108,7 +124,8 @@ export default function App() {
         return
       }
       const value = await api.notice(lang, release)
-      if (!value.synthetic_only || value.turnstile) throw new Error('Unsupported collection configuration.')
+      if (value.release !== release || !value.synthetic_only || value.turnstile ||
+          (value.schema_version === 3 ? value.track_count !== 3 : (value.schema_version ?? 2) !== 2 || (value.track_count ?? 1) !== 1)) throw new Error('Unsupported collection configuration.')
       if (!cancelled) setNotice(value)
       const busy = await guard.elsewhere()
       if (!cancelled) setElsewhere(busy)
@@ -130,6 +147,7 @@ export default function App() {
     skipReceipt.current = true
     participant.current = null; results.current = []
     measurements.current = null; instrument.current = null; locked.current = false
+    setPlan([])
     setTracks(null); setNotice(null); setDeleted(false)
     setLoadFailed(false); setSendFailed(false); setSendRejected(null); setReceiptFailed(false); setEntryFailed(false)
     go({ kind: 'welcome' })
@@ -145,10 +163,17 @@ export default function App() {
       if (api && notice) {
         await api.start(notice, '')
         const value = await api.protocol()
-        if (value.protocol.study_revision !== BUNDLE_REVISION || config.tracks.length !== 1 || value.protocol.bundled_frontend?.track !== config.tracks[0].id || value.protocol.audio.mode !== 'synthetic' || value.protocol.minSecondsPerVersion !== config.minSecondsPerVersion || JSON.stringify(value.protocol.questions.map(q => q.id)) !== JSON.stringify(questionIds)) throw new Error('Questionnaire release mismatch.')
+        const p = value.protocol
+        if (p.release !== notice.release || p.study_revision !== BUNDLE_REVISION || p.minSecondsPerVersion !== config.minSecondsPerVersion) throw new Error('Questionnaire release mismatch.')
+        if (p.schema_version === 3) {
+          if (notice.schema_version !== 3) throw new Error('Notice mismatch.')
+          setPlan(masterPlan(p, notice.track_count, questionIds))
+        } else {
+          if ((p.schema_version ?? 2) !== 2 || notice.schema_version === 3 || !value.mapping || config.tracks.length !== 1 || p.bundled_frontend?.track !== config.tracks[0].id || p.audio.mode !== 'synthetic' || JSON.stringify(p.questions.map(q => q.id)) !== JSON.stringify(questionIds)) throw new Error('Unsupported release.')
+          setTracks(await loadTracks(value.mapping))
+        }
         instrument.current = value
-        measurements.current = new Measurements(questionIds)
-        setTracks(await loadTracks(value.mapping))
+        measurements.current = new Measurements(p.questions.map(q => q.id))
       }
       skipReceipt.current = false
       go({ kind: 'background' })
@@ -164,9 +189,11 @@ export default function App() {
       if (!api || !release || !data || !trial) throw new Error('Collection is not configured.')
       if (!locked.current) await api.language(currentLang.current)
       locked.current = true
-      await api.submit({ schema_version: 2, release: release.protocol.release, language: currentLang.current,
-        ...data.snapshot(), mapping: release.mapping, seconds_heard: trial.seconds_heard,
-        switches: trial.switches, submitted: new Date().toISOString() })
+      const listening = plan.length
+        ? { schema_version: 3, trials: masterTrials(plan, results.current) }
+        : { schema_version: 2, mapping: release.mapping, seconds_heard: trial.seconds_heard, switches: trial.switches }
+      await api.submit({ ...listening, release: release.protocol.release, language: currentLang.current,
+        ...data.snapshot(), submitted: new Date().toISOString() })
       go({ kind: 'done' })
       data.clear(); participant.current = null; results.current = []; setTracks(null)
     } catch (error) { setSendRejected(rejectedSubmissionStatus(error)); setSendFailed(true) }
@@ -189,7 +216,7 @@ export default function App() {
     catch { setReceiptFailed(true) }
   }
 
-  const total = config.tracks.length
+  const total = plan.length || config.tracks.length
 
   return (
     <main className="mx-auto flex min-h-svh max-w-2xl flex-col gap-5 pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:gap-6 sm:py-8">
@@ -233,19 +260,21 @@ export default function App() {
           <Trial
             key={step.index}
             t={t}
-            track={tracks[step.index]}
-            measure={measure}
+            track={tracks[master ? 0 : step.index]}
+            measure={trialMeasure}
             index={step.index}
             total={total}
             onDone={(r) => {
               results.current = [...results.current.slice(0, step.index), r]
+              if (master) setTracks(null)
               go(step.index + 1 < total ? { kind: "trial", index: step.index + 1 } : { kind: "genres" })
             }}
           />
         ) : (
           <Card>
             <CardHeader>
-              <CardDescription role="status" className={loadFailed ? "text-destructive" : undefined}>{loadFailed ? t.loadError : t.loading}</CardDescription>
+              <CardDescription role="status" className={loadFailed ? "text-destructive" : undefined}>{loadFailed ? (master ? t.masterError : t.loadError) : t.loading}</CardDescription>
+              {master && loadFailed && <Button onClick={() => setRetry(n => n + 1)}>{t.retryAudio}</Button>}
             </CardHeader>
           </Card>
         ))}

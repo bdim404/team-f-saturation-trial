@@ -128,7 +128,7 @@ export function Welcome({ t, onStart, notice, busy, failed, elsewhere, ready = t
     <Card>
       <CardContent className="flex flex-col gap-6">
         <Section title={t.whatTitle}>
-          <p className="text-muted-foreground">{t.what}</p>
+          <p className="text-muted-foreground">{notice?.track_count && notice.track_count > 1 ? fill(t.what, { n: notice.track_count }) : t.whatOne}</p>
         </Section>
         <Section title={t.prepTitle}>
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-muted-foreground marker:text-border">

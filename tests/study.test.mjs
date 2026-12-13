@@ -237,9 +237,9 @@ test('all languages include entry, recovery and strict-listening copy', async ()
   const {messages}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'))
   assert.equal(Object.keys(messages).length,13)
   for (const t of Object.values(messages)) {
-    for (const key of ['starting','entryError','sendRejected','reload']) assert(t[key]?.trim())
+    for (const key of ['starting','entryError','sendRejected','reload','whatOne','masterError','retryAudio']) assert(t[key]?.trim())
     assert.notEqual(t.entryError,t.sendError);assert.notEqual(t.starting,t.loading)
-    assert(t.sendRejected.includes('{status}'));assert(t.unlock.includes('{n}'))
+    assert(t.sendRejected.includes('{status}'));assert(t.unlock.includes('{n}'));assert(t.what.includes('{n}'))
   }
 })
 
@@ -284,4 +284,66 @@ test('playback switches the iOS audio session to playback so the silent switch d
     player.play()
     assert.equal(session.type, 'playback'); assert.equal(player.playing, true)
   } finally { delete globalThis.navigator.audioSession }
+})
+
+const { masterPlan, masterTrials, trackMeasure, loadMaster } = await load('masters')
+const samplePlan = () => ['song3','song1','song2'].map((track_id, index) => ({
+  track_id,
+  slots: Object.fromEntries(['A','B','C'].map((s, j) => {
+    const n = String(index * 3 + j + 1)
+    return [s, { id: '00000000-0000-4000-8000-00000000000' + n, sha256: n.repeat(64) }]
+  })),
+}))
+
+test('masters validate independent track order, file identity, question scope and notice count', () => {
+  const tracks = samplePlan()
+  const protocol = { schema_version: 3, audio: { tracks, mode: 'masters', revision: 'masters-202612-v1', processing: 'pcm-unchanged', gain: 1 },
+    questions: ['a','b','c','d','song1.loudness_A','song2.loudness_A','song3.loudness_A','genres','f'].map(id => ({ id })) }
+  const template = ['a','b','c','d','loudness_A','genres','f']
+  assert.deepEqual(masterPlan(protocol, 3, template), tracks)
+  assert.throws(() => masterPlan(protocol, 2, template))
+  assert.throws(() => masterPlan(protocol, 3, [...template, 'extra']))
+  tracks[2].slots.A = tracks[1].slots.C
+  assert.throws(() => masterPlan(protocol, 3, template))
+})
+
+test('all trials retain their own switches, measured seconds and question identities', async () => {
+  const tracks = samplePlan()
+  const results = tracks.map(({ track_id }, i) => ({ track: track_id, seconds_heard: { A: 4+i, B: 6, C: 7 }, switches: i+2 }))
+  const trials = masterTrials(tracks, results)
+  assert.deepEqual(trials.map(t => t.seconds_heard.A), [4,5,6])
+  assert.deepEqual(trials.map(t => t.switches), [2,3,4])
+  assert.equal(trials[2].asset_ids.B, tracks[2].slots.B.id)
+  assert.throws(() => masterTrials(tracks, results.slice(1)))
+  assert.throws(() => masterTrials(tracks, results.reverse()))
+  const { Measurements } = await load('study-measurements')
+  let now = 0
+  const m = new Measurements(tracks.map(t => t.track_id + '.why'), () => now)
+  tracks.forEach(({ track_id }, i) => {
+    const scoped = trackMeasure({ show: ids => m.show(ids), answer: (key, v) => m.answer(key, v, 'en') }, track_id)
+    scoped.show(['why'])
+    now += (i+1)*100
+    scoped.answer('why', [String(i)])
+  })
+  const { answers, timings } = m.snapshot()
+  assert.deepEqual(answers['song1.why'], ['1'])
+  assert.deepEqual(tracks.map(t => timings[t.track_id+'.why'].activeMs), [100,200,300])
+})
+
+test('verified masters play at unity gain, with no synthetic fallback on corrupt audio', async () => {
+  const previous = globalThis.OfflineAudioContext
+  const track = samplePlan()[0]
+  const bytes = id => new TextEncoder().encode(id).buffer
+  for (const f of Object.values(track.slots)) f.sha256 = Buffer.from(await crypto.subtle.digest('SHA-256', bytes(f.id))).toString('hex')
+  globalThis.OfflineAudioContext = class {
+    async decodeAudioData() { return { sampleRate: 44100, numberOfChannels: 2, length: 1323000, duration: 30 } }
+  }
+  try {
+    const loaded = await loadMaster(track, bytes)
+    for (const v of Object.values(loaded.stim.slots)) {
+      assert.equal(v.gain, 1)
+      assert.equal(v.drive, null)
+    }
+    await assert.rejects(loadMaster(track, () => bytes('wrong')), /Audio mismatch/)
+  } finally { globalThis.OfflineAudioContext = previous }
 })

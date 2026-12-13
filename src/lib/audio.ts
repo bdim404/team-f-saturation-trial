@@ -14,7 +14,7 @@ export interface Version {
 
 export interface Stimuli {
   slots: Record<Slot, Version>
-  map: Record<Slot, Level>
+  map?: Record<Slot, Level>
   duration: number
 }
 

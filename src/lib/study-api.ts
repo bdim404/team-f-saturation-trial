@@ -1,6 +1,6 @@
 import type { Instrument, Presentation } from './study-model'
 
-export type Notice = { release: string; language: string; notice_version: string; csrf: string; synthetic_only: boolean; notice: { title: string; study: string; paragraphs: string[]; acknowledgement: string; start: string }; presentation: Presentation; turnstile: null | { site_key: string; action: string; cdata: string } }
+export type Notice = { schema_version?: number; track_count?: number; release: string; language: string; notice_version: string; csrf: string; synthetic_only: boolean; notice: { title: string; study: string; paragraphs: string[]; acknowledgement: string; start: string }; presentation: Presentation; turnstile: null | { site_key: string; action: string; cdata: string } }
 type Session = { csrf: string; attempt: string; closed: boolean; saved: boolean }
 export class ApiError extends Error { status: number; constructor(status: number) { super(`Study request failed (${status}).`); this.status = status } }
 // 408/429 can be retried; other 4xx need explicit recovery, not a blind replay.

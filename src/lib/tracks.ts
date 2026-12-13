@@ -25,7 +25,9 @@ export async function loadTracks(mapping?: Record<Slot, Level>) {
   const out: LoadedTrack[] = []
   for (const t of config.tracks) out.push(await loadOne(t))
   if (mapping) for (const track of out) {
-    const byLevel = Object.fromEntries(SLOTS.map(s => [track.stim.map[s], track.stim.slots[s]])) as Record<Level, Stimuli['slots']['A']>
+    const map = track.stim.map
+    if (!map) throw new Error("Missing synthetic mapping.")
+    const byLevel = Object.fromEntries(SLOTS.map(s => [map[s], track.stim.slots[s]])) as Record<Level, Stimuli['slots']['A']>
     track.stim = { ...track.stim, map: mapping, slots: Object.fromEntries(SLOTS.map(s => [s, byLevel[mapping[s]]])) as Stimuli['slots'] }
   }
   return out

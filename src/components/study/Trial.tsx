@@ -219,11 +219,9 @@ export function Trial({ t, track, index, total, onDone, measure }: { t: Messages
     if (!p || !complete) return
     p.pause()
     setPlaying(false)
-    const { stim } = track
     const records = (r: Ratings) => Object.fromEntries(SLOTS.map((k) => [k, r[k] as number])) as Record<Slot, number>
     onDone({
       track: track.id,
-      mapping: Object.fromEntries(SLOTS.map((k) => [k, { level: stim.map[k], drive: stim.slots[k].drive }])) as TrialResult["mapping"],
       ratings: { loudness: records(loud), clarity: records(clarity), emotion: records(emotion) },
       ...(target ? { why: { kind: target.kind, version: target.slot, choices: why, ...(why.includes("other") ? { text: whyText.trim() } : {}) } } : {}),
       switches: p.switches,
