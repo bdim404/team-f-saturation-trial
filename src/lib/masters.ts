@@ -10,22 +10,34 @@ const songs = ['song1', 'song2', 'song3']
 export function masterPlan(protocol: Protocol, count: number | undefined, template: string[]) {
   const { audio } = protocol
   const tracks = audio.tracks
+  const pilot = protocol.pilot === 'repeat-2-tone-v1'
+  const blocks = pilot ? [...songs, 'repeat1', 'repeat2'] : songs
   if (protocol.schema_version !== 3 || audio.mode !== 'masters' || audio.revision !== 'masters-202612-v1' ||
-      audio.processing !== 'pcm-unchanged' || audio.gain !== 1 || !tracks || tracks.length !== songs.length ||
-      count !== tracks.length || !songs.every(id => tracks.some(t => t.track_id === id))) {
+      audio.processing !== 'pcm-unchanged' || audio.gain !== 1 || !tracks || tracks.length !== blocks.length ||
+      count !== songs.length || !songs.every(id => tracks.slice(0, 3).some(t => t.track_id === id))) {
     throw new Error('Unsupported audio plan.')
   }
-  const assets = tracks.flatMap(t => slots.map(s => t.slots[s]))
+  const originals = tracks.slice(0, 3)
+  const assets = originals.flatMap(t => slots.map(s => t.slots[s]))
   if (assets.some(a => !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(a.id) || !/^[a-f0-9]{64}$/.test(a.sha256)) ||
       new Set(assets.map(a => a.id)).size !== assets.length || new Set(assets.map(a => a.sha256)).size !== assets.length) {
     throw new Error('Invalid audio assignment.')
+  }
+  if (pilot) {
+    const signature = (t: MasterTrack) => slots.map(s => t.slots[s].id + ':' + t.slots[s].sha256).sort().join(',')
+    const first = originals.map(signature)
+    const repeats = tracks.slice(3).map(signature)
+    if (tracks[3].track_id !== 'repeat1' || tracks[4].track_id !== 'repeat2' ||
+        repeats[0] === first[2] || repeats[0] === repeats[1] || !repeats.every(s => first.includes(s))) {
+      throw new Error('Invalid repeat assignment.')
+    }
   }
   // The questionnaire is in canonical order, independent of presentation order.
   const start = template.indexOf('loudness_A')
   const end = template.indexOf('genres')
   if (start < 0 || end <= start) throw new Error('Missing listening block.')
   const repeated = template.slice(start, end)
-  const expected = [...template.slice(0, start), ...songs.flatMap(id => repeated.map(key => id + '.' + key)), ...template.slice(end)]
+  const expected = [...template.slice(0, start), ...blocks.flatMap(id => repeated.map(key => id + '.' + key)), ...template.slice(end)]
   if (JSON.stringify(protocol.questions.map(q => q.id)) !== JSON.stringify(expected)) throw new Error('Questionnaire mismatch.')
   return tracks
 }

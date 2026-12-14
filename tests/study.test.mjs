@@ -347,3 +347,35 @@ test('verified masters play at unity gain, with no synthetic fallback on corrupt
     await assert.rejects(loadMaster(track, () => bytes('wrong')), /Audio mismatch/)
   } finally { globalThis.OfflineAudioContext = previous }
 })
+
+test('pilot validates two distinct non-adjacent repeats with relabelled files', () => {
+  const tracks = samplePlan()
+  const repeat = (n, { slots }) => ({ track_id: 'repeat'+n, slots: { A: slots.C, B: slots.A, C: slots.B } })
+  tracks.push(repeat(1, tracks[0]), repeat(2, tracks[2]))
+  const protocol = { schema_version: 3, pilot: 'repeat-2-tone-v1',
+    audio: { tracks, mode: 'masters', revision: 'masters-202612-v1', processing: 'pcm-unchanged', gain: 1 },
+    questions: ['song1','song2','song3','repeat1','repeat2'].map(key => ({ id: key+'.loudness_A' })).concat({ id: 'genres' }) }
+  const plan = () => masterPlan(protocol, 3, ['loudness_A','genres'])
+  assert.deepEqual(plan(), tracks)
+  tracks[3] = repeat(1, tracks[2])
+  assert.throws(plan)
+  tracks[4] = repeat(2, tracks[0])
+  assert.throws(plan)
+  tracks[3] = repeat(1, tracks[1])
+  tracks[3].slots.A = tracks[0].slots.C
+  assert.throws(plan)
+})
+
+test('pilot consent requires all three declarations before opening an attempt', async () => {
+  let posted
+  const api = new StudyAPI('https://api.example.org', memory(), async (_, init) => {
+    posted = init.body
+    return response({ attempt: 'pilot', saved: false })
+  })
+  const notice = { pilot: 'repeat-2-tone-v1', language: 'en', release: 'pilot', notice_version: 'version' }
+  const values = { eligible: true, understood: true, voluntary: true }
+  for (const key of Object.keys(values)) await assert.rejects(api.start(notice, '', { ...values, [key]: false }))
+  assert.equal(posted, undefined)
+  await api.start(notice, '', values)
+  for (const key of Object.keys(values)) assert.equal(posted.get(key), 'yes')
+})

@@ -122,13 +122,13 @@ export function CheckGroup<T extends string>({ id, label, labelledBy, value, opt
   )
 }
 
-export function Welcome({ t, onStart, notice, busy, failed, elsewhere, ready = true }: { t: Messages; onStart: () => void; notice?: Notice | null; busy?: boolean; failed?: boolean; elsewhere?: boolean; ready?: boolean }) {
+export function Welcome({ t, rounds, onStart, notice, busy, failed, elsewhere, ready = true }: { t: Messages; rounds?: string; onStart: () => void; notice?: Notice | null; busy?: boolean; failed?: boolean; elsewhere?: boolean; ready?: boolean }) {
   const [agreed, setAgreed] = useState(false)
   return (
     <Card>
       <CardContent className="flex flex-col gap-6">
         <Section title={t.whatTitle}>
-          <p className="text-muted-foreground">{notice?.track_count && notice.track_count > 1 ? fill(t.what, { n: notice.track_count }) : t.whatOne}</p>
+          <p className="text-muted-foreground">{rounds ?? (notice?.track_count && notice.track_count > 1 ? fill(t.what, { n: notice.track_count }) : t.whatOne)}</p>
         </Section>
         <Section title={t.prepTitle}>
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-muted-foreground marker:text-border">
@@ -137,19 +137,19 @@ export function Welcome({ t, onStart, notice, busy, failed, elsewhere, ready = t
             <li>{t.prep3}</li>
           </ul>
         </Section>
-        <Section title={t.privacyTitle}>
+        {!rounds && <Section title={t.privacyTitle}>
           <p className="text-muted-foreground">{t.privacy}{notice && " " + notice.notice.paragraphs.join(" ")}</p>
-        </Section>
+        </Section>}
         {failed && <p role="alert" className="text-sm text-destructive">{t.entryError}</p>}
         {elsewhere && !failed && <p role="alert" className="text-sm text-destructive">{t.otherTab}</p>}
-        <Separator />
+        {!rounds && <><Separator />
         <Label htmlFor="consent" className="flex cursor-pointer items-start gap-3 text-base leading-snug font-normal">
           <Checkbox id="consent" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />
           {t.consent}{notice && " " + notice.notice.acknowledgement}
-        </Label>
+        </Label></>}
       </CardContent>
       <CardFooter>
-        <Button size="lg" className="w-full sm:w-auto" disabled={!agreed || busy || !ready} onClick={onStart}>{busy ? t.starting : t.start}</Button>
+        <Button size="lg" className="w-full sm:w-auto" disabled={(!rounds && !agreed) || busy || !ready} onClick={onStart}>{rounds ? t.continue : busy ? t.starting : t.start}</Button>
       </CardFooter>
     </Card>
   )

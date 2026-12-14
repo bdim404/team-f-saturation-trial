@@ -1,0 +1,176 @@
+import type { Lang } from "@/i18n"
+
+// Staging only. Version together with the consent and calibration protocol.
+export const pilotCopy = {
+  "en": {
+    "rounds": "Three tracks, each with three versions. Two tracks return later, for five listening rounds. Rate the loudness, clarity and emotion expressed by the music.",
+    "consent": "Informed consent",
+    "intro": "This is a practice run for the UPF listening study. Use fictional answers only. Participation is voluntary. Close the tab to stop. After submission, use the receipt in this tab to download or delete your test response.",
+    "data": "The study team can review your consent, volume check, answers, languages, response times, listening times and version switches on the study server. Do not enter personal information.",
+    "eligible": "I am 18 or older and have no known hearing impairment.",
+    "understood": "I understand the instructions and how the test data are used.",
+    "voluntary": "I freely agree to take part in this test.",
+    "volume": "Volume check",
+    "instructions": "Start with low volume. Play the three-second tone. Music may be louder. Use a comfortable level and keep it unchanged. Stop if uncomfortable.",
+    "heard": "I heard the tone comfortably.",
+    "back": "Back"
+  },
+  "es": {
+    "rounds": "Tres canciones con tres versiones cada una. Dos volverán a sonar, para un total de cinco rondas. Valora la sonoridad, la claridad y la emoción que expresa la música.",
+    "consent": "Consentimiento informado",
+    "intro": "Es una prueba del estudio de escucha de la UPF. Usa solo respuestas ficticias. Participar es voluntario. Cierra la pestaña para salir. Tras enviar, puedes descargar o eliminar tu respuesta desde el recibo en esta pestaña.",
+    "data": "El equipo puede revisar en el servidor del estudio tu consentimiento, ajuste de volumen, respuestas, idiomas, tiempos de respuesta y escucha y cambios de versión. Evita los datos personales.",
+    "eligible": "Tengo al menos 18 años y no conozco ninguna alteración de mi audición.",
+    "understood": "Entiendo las instrucciones y el uso de los datos de prueba.",
+    "voluntary": "Acepto participar voluntariamente en esta prueba.",
+    "volume": "Ajuste de volumen",
+    "instructions": "Empieza con el volumen bajo. Reproduce el tono de tres segundos. La música puede sonar más fuerte. Mantén un nivel cómodo y detente si sientes molestias.",
+    "heard": "He oído el tono a un nivel cómodo.",
+    "back": "Volver"
+  },
+  "ca": {
+    "rounds": "Tres cançons amb tres versions cadascuna. Dues es repetiran, en total cinc rondes. Valora la sonoritat, la claredat i l’emoció que expressa la música.",
+    "consent": "Consentiment informat",
+    "intro": "Prova de l’estudi d’escolta de la UPF. Fes servir només respostes fictícies. Participar és voluntari. Tanca la pestanya per sortir. Després de l’enviament, pots descarregar o eliminar la resposta des del rebut en aquesta pestanya.",
+    "data": "L’equip pot consultar al servidor el consentiment, l’ajust de volum, les respostes, els idiomes, els temps de resposta i escolta i els canvis de versió. Evita les dades personals.",
+    "eligible": "Tinc almenys 18 anys i cap problema auditiu conegut.",
+    "understood": "Entenc les instruccions i l’ús de les dades de prova.",
+    "voluntary": "Accepto participar voluntàriament en aquesta prova.",
+    "volume": "Ajust de volum",
+    "instructions": "Comença amb el volum baix. Reprodueix el to de tres segons. La música pot sonar més fort. Mantén un nivell còmode i atura’t si et molesta.",
+    "heard": "He sentit el to a un nivell còmode.",
+    "back": "Torna"
+  },
+  "fr": {
+    "rounds": "Trois morceaux en trois versions chacun. Deux reviendront, soit cinq écoutes au total. Évaluez le volume perçu, la clarté et l’émotion exprimée par la musique.",
+    "consent": "Consentement éclairé",
+    "intro": "Essai de l’étude d’écoute de l’UPF. Réponses fictives uniquement. La participation est volontaire. Fermez cet onglet pour arrêter. Après envoi, le reçu dans cet onglet permet de télécharger ou supprimer votre réponse.",
+    "data": "L’équipe peut consulter sur le serveur le consentement, le réglage du volume, les réponses, les langues, les temps de réponse et d’écoute et les changements de version. Évitez les données personnelles.",
+    "eligible": "J’ai au moins 18 ans et aucun trouble auditif connu.",
+    "understood": "Je comprends les instructions et l’utilisation des données de test.",
+    "voluntary": "Je participe librement à cet essai.",
+    "volume": "Réglage du volume",
+    "instructions": "Commencez à faible volume. Écoutez le son de trois secondes. La musique peut être plus forte. Gardez un niveau confortable et arrêtez en cas de gêne.",
+    "heard": "J’ai entendu le son à un niveau confortable.",
+    "back": "Retour"
+  },
+  "de": {
+    "rounds": "Drei Stücke mit je drei Versionen. Zwei Stücke werden wiederholt, insgesamt fünf Runden. Bewerten Sie Lautheit, Klarheit und die von der Musik ausgedrückte Emotion.",
+    "consent": "Einwilligung",
+    "intro": "Probelauf der UPF-Hörstudie. Nur fiktive Antworten. Die Teilnahme ist freiwillig. Schließen Sie diesen Tab zum Abbrechen. Nach dem Absenden können Sie Ihre Antwort über den Beleg in diesem Tab herunterladen oder löschen.",
+    "data": "Das Team kann auf dem Studienserver Einwilligung, Lautstärkeprüfung, Antworten, Sprachen, Antwort- und Hörzeiten sowie Versionswechsel einsehen. Keine persönlichen Angaben.",
+    "eligible": "Ich bin mindestens 18 Jahre alt und habe keine bekannte Hörbeeinträchtigung.",
+    "understood": "Ich verstehe die Anleitung und die Verwendung der Testdaten.",
+    "voluntary": "Ich nehme freiwillig an diesem Test teil.",
+    "volume": "Lautstärke prüfen",
+    "instructions": "Beginnen Sie leise. Spielen Sie den dreisekündigen Ton ab. Die Musik kann lauter sein. Behalten Sie eine angenehme Lautstärke bei. Bei Beschwerden stoppen.",
+    "heard": "Ich habe den Ton in angenehmer Lautstärke gehört.",
+    "back": "Zurück"
+  },
+  "it": {
+    "rounds": "Tre brani in tre versioni ciascuno. Due saranno ripetuti, per cinque ascolti totali. Valuta il volume percepito, la chiarezza e l’emozione espressa dalla musica.",
+    "consent": "Consenso informato",
+    "intro": "Prova dello studio di ascolto UPF. Usa solo risposte fittizie. La partecipazione è volontaria. Chiudi la scheda per interrompere. Dopo l’invio, usa la ricevuta in questa scheda per scaricare o eliminare la risposta.",
+    "data": "Il gruppo può consultare sul server consenso, regolazione del volume, risposte, lingue, tempi di risposta e ascolto e cambi di versione. Evita dati personali.",
+    "eligible": "Ho almeno 18 anni e nessun problema uditivo noto.",
+    "understood": "Comprendo le istruzioni e l’uso dei dati di prova.",
+    "voluntary": "Partecipo volontariamente a questa prova.",
+    "volume": "Regolazione del volume",
+    "instructions": "Inizia a volume basso. Riproduci il tono di tre secondi. La musica potrebbe essere più forte. Mantieni un livello confortevole e fermati in caso di fastidio.",
+    "heard": "Ho sentito il tono a un volume confortevole.",
+    "back": "Indietro"
+  },
+  "pt": {
+    "rounds": "Três faixas com três versões cada. Duas vão repetir-se, num total de cinco rondas. Avalia o volume percebido, a clareza e a emoção expressa pela música.",
+    "consent": "Consentimento informado",
+    "intro": "Teste do estudo de audição da UPF. Usa apenas respostas fictícias. A participação é voluntária. Fecha o separador para sair. Depois do envio, usa o recibo neste separador para descarregar ou eliminar a resposta.",
+    "data": "A equipa pode consultar no servidor o consentimento, o ajuste de volume, as respostas, os idiomas, os tempos de resposta e audição e as mudanças de versão. Evita dados pessoais.",
+    "eligible": "Tenho pelo menos 18 anos e nenhum problema auditivo conhecido.",
+    "understood": "Compreendo as instruções e o uso dos dados de teste.",
+    "voluntary": "Aceito participar voluntariamente neste teste.",
+    "volume": "Ajuste de volume",
+    "instructions": "Começa com o volume baixo. Reproduz o tom de três segundos. A música pode ser mais alta. Mantém um nível confortável e para em caso de desconforto.",
+    "heard": "Ouvi o tom a um nível confortável.",
+    "back": "Voltar"
+  },
+  "nl": {
+    "rounds": "Drie nummers met elk drie versies. Twee komen terug, in totaal vijf rondes. Beoordeel de luidheid, helderheid en de emotie die de muziek uitdrukt.",
+    "consent": "Geïnformeerde toestemming",
+    "intro": "Proef van het UPF-luisteronderzoek. Gebruik alleen fictieve antwoorden. Deelname is vrijwillig. Sluit het tabblad om te stoppen. Na verzending kun je je antwoord via het ontvangstbewijs in dit tabblad downloaden of verwijderen.",
+    "data": "Het team kan op de server toestemming, volumecontrole, antwoorden, talen, antwoord- en luistertijden en versiewissels bekijken. Geef geen persoonsgegevens op.",
+    "eligible": "Ik ben minstens 18 jaar en heb geen bekende gehoorproblemen.",
+    "understood": "Ik begrijp de instructies en het gebruik van de testgegevens.",
+    "voluntary": "Ik doe vrijwillig mee aan deze test.",
+    "volume": "Volume controleren",
+    "instructions": "Begin met een laag volume. Speel de toon van drie seconden af. De muziek kan harder zijn. Houd een prettig volume aan en stop bij ongemak.",
+    "heard": "Ik hoorde de toon op een prettig volume.",
+    "back": "Terug"
+  },
+  "pl": {
+    "rounds": "Trzy utwory w trzech wersjach każdy. Dwa się powtórzą, łącznie pięć rund. Oceń głośność, klarowność i emocje wyrażane przez muzykę.",
+    "consent": "Świadoma zgoda",
+    "intro": "Test badania słuchowego UPF. Podawaj tylko fikcyjne odpowiedzi. Udział jest dobrowolny. Aby przerwać, zamknij kartę. Po wysłaniu możesz pobrać lub usunąć odpowiedź za pomocą potwierdzenia w tej karcie.",
+    "data": "Zespół ma dostęp na serwerze do zgody, kontroli głośności, odpowiedzi, języków, czasu odpowiedzi i słuchania oraz zmian wersji. Nie podawaj danych osobowych.",
+    "eligible": "Mam co najmniej 18 lat i nie mam znanych problemów ze słuchem.",
+    "understood": "Rozumiem instrukcje i sposób wykorzystania danych testowych.",
+    "voluntary": "Dobrowolnie zgadzam się na udział w teście.",
+    "volume": "Ustawienie głośności",
+    "instructions": "Zacznij od niskiej głośności. Odtwórz trzysekundowy ton. Muzyka może być głośniejsza. Zachowaj komfortowy poziom i przerwij w razie dyskomfortu.",
+    "heard": "Dźwięk był dobrze słyszalny i komfortowy.",
+    "back": "Wstecz"
+  },
+  "sv": {
+    "rounds": "Tre låtar med tre versioner var. Två upprepas, totalt fem omgångar. Bedöm ljudstyrka, tydlighet och den känsla musiken uttrycker.",
+    "consent": "Informerat samtycke",
+    "intro": "Test av UPF:s lyssningsstudie. Använd bara fiktiva svar. Deltagandet är frivilligt. Stäng fliken för att avbryta. Efteråt kan du ladda ner eller radera svaret via kvittot i den här fliken.",
+    "data": "Gruppen kan se samtycke, volymkontroll, svar, språk, svars- och lyssningstider och versionsbyten på servern. Ange inga personuppgifter.",
+    "eligible": "Jag är minst 18 år och har inga kända hörselproblem.",
+    "understood": "Jag förstår instruktionerna och hur testdata används.",
+    "voluntary": "Jag deltar frivilligt i testet.",
+    "volume": "Volymkontroll",
+    "instructions": "Börja på låg volym. Spela upp tonen i tre sekunder. Musiken kan vara högre. Behåll en behaglig nivå och avbryt vid obehag.",
+    "heard": "Jag hörde tonen på en behaglig nivå.",
+    "back": "Tillbaka"
+  },
+  "el": {
+    "rounds": "Τρία κομμάτια με τρεις εκδοχές το καθένα. Δύο θα επαναληφθούν, συνολικά πέντε γύροι. Αξιολόγησε την ένταση, την καθαρότητα και το συναίσθημα που εκφράζει η μουσική.",
+    "consent": "Ενημερωμένη συγκατάθεση",
+    "intro": "Δοκιμή της μελέτης ακρόασης του UPF. Μόνο εικονικές απαντήσεις. Η συμμετοχή είναι εθελοντική. Κλείσε την καρτέλα για διακοπή. Μετά την υποβολή μπορείς να κατεβάσεις ή να διαγράψεις την απάντηση από την απόδειξη σε αυτή την καρτέλα.",
+    "data": "Η ομάδα βλέπει στον διακομιστή τη συγκατάθεση, τη ρύθμιση έντασης, τις απαντήσεις, τις γλώσσες, τους χρόνους απάντησης και ακρόασης και τις αλλαγές εκδοχής. Μη δίνεις προσωπικά δεδομένα.",
+    "eligible": "Είμαι τουλάχιστον 18 ετών χωρίς γνωστό πρόβλημα ακοής.",
+    "understood": "Κατανοώ τις οδηγίες και τη χρήση των δοκιμαστικών δεδομένων.",
+    "voluntary": "Συμμετέχω εθελοντικά στη δοκιμή.",
+    "volume": "Ρύθμιση έντασης",
+    "instructions": "Ξεκίνα χαμηλά. Άκου τον τόνο τριών δευτερολέπτων. Η μουσική μπορεί να είναι πιο δυνατή. Διατήρησε άνετη ένταση και σταμάτα αν νιώσεις ενόχληση.",
+    "heard": "Άκουσα τον τόνο σε άνετη ένταση.",
+    "back": "Πίσω"
+  },
+  "tr": {
+    "rounds": "Her biri üç sürümden oluşan üç parça. İkisi tekrarlanacak, toplam beş tur olacak. Ses yüksekliğini, netliği ve müziğin ifade ettiği duyguyu değerlendirin.",
+    "consent": "Bilgilendirilmiş onam",
+    "intro": "UPF dinleme çalışması denemesi. Yalnızca kurgusal yanıtlar verin. Katılım gönüllüdür. Çıkmak için sekmeyi kapatın. Gönderdikten sonra bu sekmedeki makbuzdan yanıtınızı indirebilir veya silebilirsiniz.",
+    "data": "Ekip sunucuda onamı, ses ayarını, yanıtları, dilleri, yanıt ve dinleme sürelerini ve sürüm değişikliklerini görebilir. Kişisel bilgi girmeyin.",
+    "eligible": "En az 18 yaşındayım ve bilinen bir işitme sorunum yok.",
+    "understood": "Talimatları ve test verilerinin kullanımını anladım.",
+    "voluntary": "Bu denemeye gönüllü olarak katılıyorum.",
+    "volume": "Ses ayarı",
+    "instructions": "Düşük sesle başlayın. Üç saniyelik tonu çalın. Müzik daha yüksek olabilir. Rahat bir seviyede tutun ve rahatsızlık hissederseniz durun.",
+    "heard": "Tonu rahat bir seviyede duydum.",
+    "back": "Geri"
+  },
+  "zh": {
+    "rounds": "三首曲目，每首有三个版本。其中两首会再次出现，共五轮。请评价响度、清晰度以及音乐所表达的情感。",
+    "consent": "知情同意",
+    "intro": "这是 UPF 听音研究的测试。请仅填写虚构的答案。参与完全自愿，可随时关闭此标签页退出。提交后，可通过本标签页中的回执下载或删除回答。",
+    "data": "研究团队可在服务器上查看同意记录、音量检查、回答、语言、答题时间、聆听时间和版本切换记录。请勿填写个人信息。",
+    "eligible": "我已年满18岁，且没有已知的听力障碍。",
+    "understood": "我已了解操作说明和测试数据的用途。",
+    "voluntary": "我自愿参加本次测试。",
+    "volume": "音量检查",
+    "instructions": "请从低音量开始，播放三秒钟的提示音。音乐可能更响。请保持舒适的音量，如感到不适请停止。",
+    "heard": "我听到的提示音音量舒适。",
+    "back": "返回"
+  }
+} satisfies Record<Lang, Record<string, string>>
+
+export type PilotCopy = typeof pilotCopy.en

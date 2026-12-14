@@ -1,6 +1,6 @@
 import type { Instrument, Presentation } from './study-model'
 
-export type Notice = { schema_version?: number; track_count?: number; release: string; language: string; notice_version: string; csrf: string; synthetic_only: boolean; notice: { title: string; study: string; paragraphs: string[]; acknowledgement: string; start: string }; presentation: Presentation; turnstile: null | { site_key: string; action: string; cdata: string } }
+export type Notice = { pilot?: string; schema_version?: number; track_count?: number; release: string; language: string; notice_version: string; csrf: string; synthetic_only: boolean; notice: { title: string; study: string; paragraphs: string[]; acknowledgement: string; start: string }; presentation: Presentation; turnstile: null | { site_key: string; action: string; cdata: string } }
 type Session = { csrf: string; attempt: string; closed: boolean; saved: boolean }
 export class ApiError extends Error { status: number; constructor(status: number) { super(`Study request failed (${status}).`); this.status = status } }
 // 408/429 can be retried; other 4xx need explicit recovery, not a blind replay.
@@ -45,8 +45,14 @@ export class StudyAPI {
     const instrument = await this.protocol()
     return instrument.protocol.release === release ? instrument : null
   }
-  async start(notice: Notice, token: string) {
+  async start(notice: Notice, token: string, declarations?: Record<'eligible' | 'understood' | 'voluntary', boolean>) {
     const body = new URLSearchParams({ fictional: 'yes', notice_version: notice.notice_version, 'cf-turnstile-response': token })
+    if (notice.pilot) {
+      for (const key of ['eligible', 'understood', 'voluntary'] as const) {
+        if (declarations?.[key] !== true) throw new Error('Incomplete consent.')
+        body.set(key, 'yes')
+      }
+    }
     this.session = await (await this.call('entry/?' + new URLSearchParams({ lang: notice.language, release: notice.release }), { method: 'POST', headers: { 'X-CSRFToken': notice.csrf, 'Content-Type': 'application/x-www-form-urlencoded' }, body })).json()
     this.frozen = null
     this.ensureKey()

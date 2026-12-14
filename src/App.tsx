@@ -3,6 +3,8 @@ import { Check } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Toolbar } from "@/components/study/shared"
 import { Background, Definitions, Genres, Welcome } from "@/components/study/steps"
+import { Consent, VolumeCheck, type Calibration, type Declarations } from "@/components/study/Pilot"
+import { pilotCopy } from "@/pilot-copy"
 import { Trial } from "@/components/study/Trial"
 import { Button } from "@/components/ui/button"
 import { StudyAPI, deploymentOrigin, rejectedSubmissionStatus, type Notice } from "@/lib/study-api"
@@ -18,7 +20,7 @@ import { type StudyResponse, type TrialResult } from "@/lib/submit"
 import { loadTracks, type LoadedTrack } from "@/lib/tracks"
 import { saveTheme, storedTheme, type Theme } from "@/theme"
 
-type Step = { kind: "welcome" } | { kind: "background" } | { kind: "definitions" } | { kind: "trial"; index: number } | { kind: "genres" } | { kind: "done" }
+type Step = { kind: "consent" } | { kind: "volume" } | { kind: "welcome" } | { kind: "background" } | { kind: "definitions" } | { kind: "trial"; index: number } | { kind: "genres" } | { kind: "done" }
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang)
@@ -54,6 +56,8 @@ export default function App() {
     show: ids => measurements.current?.show(ids, document.visibilityState === 'visible'),
     answer: (id, value) => { if (!locked.current) measurements.current?.answer(id, value, currentLang.current) },
   }))
+  const calibration = useRef<Calibration | null>(null)
+  const copy = pilotCopy[lang]
   const t = messages[lang]
   const master = step.kind === 'trial' ? plan[step.index] : undefined
   const trialMeasure = useMemo(() => master ? trackMeasure(measure, master.track_id) : measure, [measure, master])
@@ -74,6 +78,7 @@ export default function App() {
     try {
       setStarting(true)
       if (api && instrument.current) await api.language(l)
+      if (step.kind === 'consent') go({ kind: 'welcome' })
       currentLang.current = l; setLangState(l); saveLang(l)
       if (api && instrument.current) instrument.current = await api.protocol()
     } catch { setEntryFailed(true) }
@@ -124,7 +129,7 @@ export default function App() {
         return
       }
       const value = await api.notice(lang, release)
-      if (value.release !== release || !value.synthetic_only || value.turnstile ||
+      if ((value.pilot !== undefined && (value.pilot !== 'repeat-2-tone-v1' || value.schema_version !== 3)) || value.release !== release || !value.synthetic_only || value.turnstile ||
           (value.schema_version === 3 ? value.track_count !== 3 : (value.schema_version ?? 2) !== 2 || (value.track_count ?? 1) !== 1)) throw new Error('Unsupported collection configuration.')
       if (!cancelled) setNotice(value)
       const busy = await guard.elsewhere()
@@ -147,13 +152,14 @@ export default function App() {
     skipReceipt.current = true
     participant.current = null; results.current = []
     measurements.current = null; instrument.current = null; locked.current = false
+    calibration.current = null
     setPlan([])
     setTracks(null); setNotice(null); setDeleted(false)
     setLoadFailed(false); setSendFailed(false); setSendRejected(null); setReceiptFailed(false); setEntryFailed(false)
     go({ kind: 'welcome' })
   }
 
-  const start = async () => {
+  const start = async (declarations?: Declarations) => {
     if (starting || (api && (!notice || notice.language !== lang))) return
     setStarting(true); setEntryFailed(false)
     try {
@@ -161,10 +167,10 @@ export default function App() {
       setElsewhere(busy)
       if (busy) return
       if (api && notice) {
-        await api.start(notice, '')
+        await api.start(notice, '', declarations)
         const value = await api.protocol()
         const p = value.protocol
-        if (p.release !== notice.release || p.study_revision !== BUNDLE_REVISION || p.minSecondsPerVersion !== config.minSecondsPerVersion) throw new Error('Questionnaire release mismatch.')
+        if (p.pilot !== notice.pilot || p.release !== notice.release || p.study_revision !== BUNDLE_REVISION || p.minSecondsPerVersion !== config.minSecondsPerVersion) throw new Error('Questionnaire release mismatch.')
         if (p.schema_version === 3) {
           if (notice.schema_version !== 3) throw new Error('Notice mismatch.')
           setPlan(masterPlan(p, notice.track_count, questionIds))
@@ -176,7 +182,7 @@ export default function App() {
         measurements.current = new Measurements(p.questions.map(q => q.id))
       }
       skipReceipt.current = false
-      go({ kind: 'background' })
+      go(notice?.pilot ? { kind: 'volume' } : { kind: 'background' })
     } catch { setEntryFailed(true) }
     finally { setStarting(false) }
   }
@@ -192,7 +198,7 @@ export default function App() {
       const listening = plan.length
         ? { schema_version: 3, trials: masterTrials(plan, results.current) }
         : { schema_version: 2, mapping: release.mapping, seconds_heard: trial.seconds_heard, switches: trial.switches }
-      await api.submit({ ...listening, release: release.protocol.release, language: currentLang.current,
+      await api.submit({ ...listening, ...(calibration.current && { calibration: calibration.current }), release: release.protocol.release, language: currentLang.current,
         ...data.snapshot(), submitted: new Date().toISOString() })
       go({ kind: 'done' })
       data.clear(); participant.current = null; results.current = []; setTracks(null)
@@ -230,15 +236,28 @@ export default function App() {
       )}
       {entryFailed && step.kind !== "welcome" && <p role="alert" className="text-sm text-destructive">{t.entryError}</p>}
 
-      {step.kind === "welcome" && (
+      {step.kind === "consent" && notice && (
+        <Consent t={t} copy={copy} busy={starting} notice={notice}
+          onBack={() => go({ kind: "welcome" })} onStart={start} />
+      )}
+      {step.kind === "consent" && elsewhere && <p role="alert">{t.otherTab}</p>}
+      {step.kind === "volume" && (
+        <VolumeCheck t={t} copy={copy} onDone={value => {
+          calibration.current = value
+          go({ kind: "background" })
+        }} />
+      )}
+      {step.kind === "welcome" && api && !notice && !entryFailed && <p role="status">{t.loading}</p>}
+      {step.kind === "welcome" && (!api || notice || entryFailed) && (
         <Welcome
+          rounds={notice?.pilot ? copy.rounds : undefined}
           t={t}
           notice={notice}
           busy={starting}
           failed={entryFailed}
           elsewhere={elsewhere}
           ready={(!api && import.meta.env.DEV) || !!notice}
-          onStart={start}
+          onStart={() => notice?.pilot ? go({ kind: "consent" }) : start()}
         />
       )}
 
